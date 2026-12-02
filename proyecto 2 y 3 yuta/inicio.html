@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda de materias</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eaf2f8;text-align:center}
+h1{color:#1e3c72}
+.buscador{padding:12px;width:70%;max-width:400px;border:2px solid #1e3c72;border-radius:8px;margin:15px}
+.contenedor{display:flex;justify-content:center;flex-wrap:wrap;gap:25px;margin-top:30px}
+.producto{background:white;width:230px;padding:15px;border-radius:12px;box-shadow:0 4px 10px #aaa}
+.producto img{width:100%;height:160px;object-fit:contain}
+.precio{color:#16803c;font-size:22px;font-weight:bold}
+button{background:#1e3c72;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;margin:5px}
+button:hover{background:#2a5298}
+#carrito,#pago{background:white;margin:40px auto;padding:20px;max-width:500px;border-radius:12px;box-shadow:0 4px 10px #aaa}
+.oculto{display:none}
+#pago{display:none;max-width:400px}
+#pago input{width:90%;padding:12px;margin:10px;border:1px solid #aaa;border-radius:6px}
+#pago h2{color:#1e3c72}
+.usuario-menu{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+}
+.usuario-menu h3{
+color:#1e3c72;
+margin:10px;
+}
+.menu-container{
+position:relative;
+}
+.opciones-menu{
+display:none;
+position:absolute;
+top:100%;
+right:0;
+background:white;
+padding:8px;
+border-radius:8px;
+box-shadow:0 4px 10px #aaa;
+z-index:1000;
+min-width:140px;
+}
+.opciones-menu button{
+background:#dc3545;
+width:100%;
+margin:0;
+}
+.opciones-menu button:hover{
+background:#b02a37;
+}
+</style>
+</head>
+<body>
+<div id="tienda">
+<h1 id="tituloTienda">TIENDA DE MATERIAS</h1>
+<div class="usuario-menu">
+<h3 id="nombreAlumno"></h3>
+<h3 id="especialidadAlumno"></h3>
+<div class="menu-container">
+<button onclick="mostrarMenu()">☰ Menú</button>
+<div id="opcionesMenu" class="opciones-menu">
+<button onclick="cerrarSesion()">Cerrar sesión</button>
+</div>
+</div>
+</div>
+<input type="text" id="buscador" class="buscador" placeholder="Buscar un libro..." oninput="buscarProductos()">
+<div class="contenedor" id="contenedorProductos"></div>
+<div id="carrito">
+<h2>🛒 MI CARRITO</h2>
+<div id="listaCarrito"><p>Tu carrito está vacío.</p></div>
+<h3 id="total">Total: $0.00</h3>
+<button onclick="vaciarCarrito()">Vaciar carrito</button>
+<button onclick="irAPagar()">Pagar</button>
+</div>
+</div>
+<div id="pago">
+<h2>FINALIZAR COMPRA</h2>
+<h3>TIENDA DE MATERIAS</h3>
+<p>Total de tu compra:</p>
+<h2 id="totalPagar">$0.00</h2>
+<form id="formularioPago" onsubmit="confirmarPago(event)">
+<label>Nombre del titular:</label>
+<input type="text" placeholder="Nombre completo" required>
+<label>Número de tarjeta de prueba:</label>
+<input type="text" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required>
+<label>Fecha de vencimiento:</label>
+<input type="month" required>
+<p>POBREEEE</p>
+<button type="submit">Confirmar compra</button>
+</form>
+<br>
+<button onclick="regresarTienda()">Regresar a la tienda</button>
+</div>
+<script>
+const librosPorSemestre={
+"1":[
+{nombre:"Inglés",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\ingles.webp"},
+{nombre:"Matemáticas",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\matematicas.webp"},
+{nombre:"La energía",precio:230,imagen:"c:\\Users\\ 6APM\\Downloads\\la energia.gif"},
+{nombre:"Conciencia Histórica",precio:280,imagen:"c:\\Users\\ 6APM\\Downloads\\conciencia.webp"},
+{nombre:"Aplicaciones de la Administración",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\aplicaciones_administracion.png"}
+],
+"2":[
+{nombre:"Inglés",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\ingles.webp"},
+{nombre:"Matemáticas",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\matematicas.webp"},
+{nombre:"La energía",precio:230,imagen:"c:\\Users\\ 6APM\\Downloads\\la energia.gif"},
+{nombre:"Conciencia Histórica",precio:280,imagen:"c:\\Users\\ 6APM\\Downloads\\conciencia.webp"},
+{nombre:"Aplicaciones de la Administración",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\aplicaciones_administracion.png"}
+],
+"3":[
+{nombre:"Inglés",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\ingles.webp"},
+{nombre:"Matemáticas",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\matematicas.webp"},
+{nombre:"La energía",precio:230,imagen:"c:\\Users\\ 6APM\\Downloads\\la energia.gif"},
+{nombre:"Conciencia Histórica",precio:280,imagen:"c:\\Users\\ 6APM\\Downloads\\conciencia.webp"},
+{nombre:"Aplicaciones de la Administración",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\aplicaciones_administracion.png"}
+],
+"4":[
+{nombre:"Inglés",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\ingles.webp"},
+{nombre:"Matemáticas",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\matematicas.webp"},
+{nombre:"La energía",precio:230,imagen:"c:\\Users\\ 6APM\\Downloads\\la energia.gif"},
+{nombre:"Conciencia Histórica",precio:280,imagen:"c:\\Users\\ 6APM\\Downloads\\conciencia.webp"},
+{nombre:"Aplicaciones de la Administración",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\aplicaciones_administracion.png"}
+],
+"5":[
+{nombre:"Inglés",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\ingles.webp"},
+{nombre:"Matemáticas",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\matematicas.webp"},
+{nombre:"La energía",precio:230,imagen:"c:\\Users\\ 6APM\\Downloads\\la energia.gif"},
+{nombre:"Conciencia Histórica",precio:280,imagen:"c:\\Users\\ 6APM\\Downloads\\conciencia.webp"},
+{nombre:"Aplicaciones de la Administración",precio:250,imagen:"c:\\Users\\ 6APM\\Downloads\\aplicaciones_administracion.png"}
+],
+"6":[]
+};
+const usuario=JSON.parse(localStorage.getItem("usuarioActual")||"null");
+if(!usuario){
+alert("Primero debes iniciar sesión.");
+window.location.href="login.html";
+}else{
+const semestre=String(usuario.semestre||localStorage.getItem("semestreActual")||"").trim();
+const nombresSemestres={
+"1":"1ER",
+"2":"2DO",
+"3":"3ER",
+"4":"4TO",
+"5":"5TO",
+"6":"6TO"
+};
+const nombreSemestre=nombresSemestres[semestre]||semestre+"°";
+document.getElementById("tituloTienda").innerText="TIENDA DE MATERIAS - "+nombreSemestre+" SEMESTRE";
+document.getElementById("nombreAlumno").innerText="Bienvenido, "+usuario.nombre;
+document.getElementById("especialidadAlumno").innerText="Especialidad: "+(usuario.especialidad||"No registrada");
+cargarLibros(semestre);
+}
+// MENU
+function mostrarMenu(){
+const menu=document.getElementById("opcionesMenu");
+menu.style.display=menu.style.display==="block"?"none":"block";
+}
+function cerrarSesion(){
+localStorage.removeItem("usuarioActual");
+window.location.href="login.html";
+}
+// CARGAR LIBROS
+function cargarLibros(semestre){
+const contenedor=document.getElementById("contenedorProductos");
+contenedor.innerHTML="";
+const libros=librosPorSemestre[semestre]||[];
+if(libros.length===0){
+contenedor.innerHTML="<h2>Aún no hay libros disponibles para este semestre.</h2>";
+return;
+}
+libros.forEach(libro=>{
+const producto=document.createElement("div");
+producto.className="producto";
+producto.dataset.nombre=libro.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const imagen=document.createElement("img");
+imagen.src=libro.imagen;
+imagen.alt=libro.nombre;
+imagen.onerror=function(){
+this.alt="Imagen no encontrada";
+this.style.display="none";
+};
+const nombre=document.createElement("h2");
+nombre.textContent=libro.nombre;
+const precio=document.createElement("p");
+precio.className="precio";
+precio.textContent="$"+libro.precio.toFixed(2);
+const boton=document.createElement("button");
+boton.textContent="Agregar al carrito";
+boton.onclick=()=>agregarCarrito(libro.nombre,libro.precio);
+producto.append(imagen,nombre,precio,boton);
+contenedor.appendChild(producto);
+});
+}
+let carrito=[];
+function agregarCarrito(nombre,precio){
+let producto=carrito.find(p=>p.nombre===nombre);
+if(producto){
+alert("No puedes agregar más de un libro de esta materia.");
+}else{
+carrito.push({nombre,precio,cantidad:1});
+alert("Libro agregado correctamente.");
+}
+mostrarCarrito();
+}
+function mostrarCarrito(){
+const lista=document.getElementById("listaCarrito");
+lista.innerHTML="";
+if(carrito.length===0){
+lista.innerHTML="<p>Tu carrito está vacío.</p>";
+}
+carrito.forEach((producto,index)=>{
+lista.innerHTML+=`
+<p>${producto.nombre} - $${producto.precio.toFixed(2)} x ${producto.cantidad}
+<button onclick="quitarProducto(${index})">Quitar</button></p>`;
+});
+const total=carrito.reduce((suma,p)=>suma+p.precio*p.cantidad,0);
+document.getElementById("total").innerText="Total: $"+total.toFixed(2);
+}
+function quitarProducto(index){
+carrito.splice(index,1);
+mostrarCarrito();
+}
+function vaciarCarrito(){
+carrito=[];
+mostrarCarrito();
+}
+function buscarProductos(){
+const texto=document.getElementById("buscador").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+document.querySelectorAll(".producto").forEach(producto=>{
+producto.classList.toggle("oculto",!producto.dataset.nombre.includes(texto));
+});
+}
+// PAGAR
+function irAPagar(){
+if(carrito.length===0){
+alert("Primero agrega un libro al carrito.");
+return;
+}
+const total=carrito.reduce((suma,p)=>suma+p.precio*p.cantidad,0);
+document.getElementById("totalPagar").innerText="$"+total.toFixed(2);
+document.getElementById("tienda").style.display="none";
+document.getElementById("pago").style.display="block";
+}
+function regresarTienda(){
+document.getElementById("pago").style.display="none";
+document.getElementById("tienda").style.display="block";
+}
+// CONFIRMAR COMPRA
+function confirmarPago(event){
+event.preventDefault();
+alert("¡Compra realizada correctamente! Gracias por comprar en nuestra tienda.");
+carrito=[];
+mostrarCarrito();
+document.getElementById("formularioPago").reset();
+document.getElementById("pago").style.display="none";
+document.getElementById("tienda").style.display="block";
+}
+</script>
+</body>
+</html>
