@@ -1,3 +1,4 @@
+este ayuda a la funcionalidad del registro.html y los alerts
 document.getElementById("registroForm").addEventListener("submit", function(event) {
 
     event.preventDefault();
