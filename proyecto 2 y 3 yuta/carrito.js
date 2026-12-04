@@ -1,4 +1,4 @@
-este es el carro donde se guardan los libros que queremos comprar
+ <!--este es el carro donde se guardan los libros que queremos comprar-->
 let carrito = [];
 
 function comprar(producto, precio) {
