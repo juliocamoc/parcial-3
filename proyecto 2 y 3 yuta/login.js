@@ -1,3 +1,4 @@
+este ayuda a que salgan los alerts en el login
 const formularioLogin = document.getElementById("loginForm");
 
 formularioLogin.addEventListener("submit", function(event) {
